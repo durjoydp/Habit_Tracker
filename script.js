@@ -31,7 +31,7 @@ $$('.color-dot').forEach(b=>b.addEventListener('click',()=>{selectedColor=b.data
 $('#habitForm').addEventListener('submit',e=>{e.preventDefault();habits.push({id:Date.now(),name:$('#habitName').value.trim(),category:$('#habitCategory').value,goal:Number($('#habitGoal').value),why:$('#habitWhy').value.trim(),color:selectedColor,checks:{}});save();closeModal();render();showToast('A new beginning ✨','Your habit has been added. Make it yours.');showView('habits')});
 document.addEventListener('click',e=>{let c=e.target.closest('[data-check]');if(c)updateHabit(Number(c.dataset.check));let del=e.target.closest('[data-delete]');if(del&&confirm('Delete this habit? Its check-in history will be removed.')){habits=habits.filter(h=>h.id!==Number(del.dataset.delete));save();render();showToast('Habit removed','You can always create a new one.')}});
 $$('.filter').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));renderAll()}));
-$('#themeBtn').onclick=()=>document.body.classList.toggle('dark');
+$('#themeBtn').onclick=()=>document.body.classList.toggle('soft-light');
 const quotes=['You do not rise to the level of your goals. You fall to the level of your systems.','It always seems impossible until it is done.','Success is the sum of small efforts, repeated day in and day out.'];$('#quoteText').textContent=quotes[new Date().getDate()%quotes.length];
 render();
 // Local profile system: profile details are stored only in this browser.
@@ -46,3 +46,21 @@ $$('.avatar-choice').forEach(b=>b.addEventListener('click',()=>{avatarColor=b.da
 $('#profileForm').addEventListener('submit',e=>{e.preventDefault();let name=$('#profileNameInput').value.trim(),username=$('#profileUsernameInput').value.trim().replace(/^@/,'').replace(/\s+/g,'').toLowerCase();if(!username){$('#profileUsernameInput').focus();return}userProfile={name,username,bio:$('#profileBioInput').value.trim(),focus:$('#profileFocusInput').value,goal:$('#profileGoalInput').value.trim(),avatarColor,joined:userProfile?.joined||new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'})};localStorage.setItem('havenProfile',JSON.stringify(userProfile));closeProfileModal();renderProfile();showToast('Profile saved ✨','Your personal space is looking good.');showView('profile')});
 const originalRender=render;render=function(){originalRender();renderProfile()};renderProfile();
 if(!userProfile){setTimeout(openProfileModal,450)}
+
+// Day planner: priorities, focus timer, and quick notes.
+const plannerToday=new Date();
+$('#plannerDate').textContent=plannerToday.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+const taskKey='havenTasks_'+todayKey(), notesKey='havenNotes_'+todayKey();
+let dayTasks=JSON.parse(localStorage.getItem(taskKey)||'[]');
+function saveTasks(){localStorage.setItem(taskKey,JSON.stringify(dayTasks))}
+function renderTasks(){let finished=dayTasks.filter(t=>t.done).length;$('#taskProgress').textContent=`${finished}/${dayTasks.length} completed`;$('#taskList').innerHTML=dayTasks.length?dayTasks.map(t=>`<label class="task-item ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span><b class="priority ${t.priority}">${t.priority}</b><button class="task-remove" type="button" data-remove-task="${t.id}" aria-label="Remove task">×</button></label>`).join(''):'<div class="empty-state">✦<strong>Your day is a blank canvas.</strong>Add your first priority above.</div>'}
+$('#taskForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#taskInput').value.trim();if(!text)return;dayTasks.push({id:Date.now(),text,priority:$('#taskPriority').value,done:false});saveTasks();renderTasks();$('#taskInput').value=''});
+$('#taskList').addEventListener('change',e=>{if(e.target.matches('[data-task]')){let t=dayTasks.find(x=>x.id===Number(e.target.dataset.task));if(t){t.done=e.target.checked;saveTasks();renderTasks();if(t.done)showToast('Priority completed ✨','One more thing off your mind.')}}});
+$('#taskList').addEventListener('click',e=>{let b=e.target.closest('[data-remove-task]');if(b){dayTasks=dayTasks.filter(t=>t.id!==Number(b.dataset.removeTask));saveTasks();renderTasks()}});
+$('#dailyNotes').value=localStorage.getItem(notesKey)||'';$('#dailyNotes').addEventListener('input',()=>localStorage.setItem(notesKey,$('#dailyNotes').value));
+let timerSeconds=25*60,timerInterval=null;
+function paintTimer(){$('#timerDisplay').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0')}
+$('#timerMode').addEventListener('change',()=>{clearInterval(timerInterval);timerInterval=null;timerSeconds=Number($('#timerMode').value)*60;$('#timerStart').textContent='▶ Start focus';paintTimer()});
+$('#timerStart').addEventListener('click',()=>{if(timerInterval){clearInterval(timerInterval);timerInterval=null;$('#timerStart').textContent='▶ Resume focus';return}$('#timerStart').textContent='Ⅱ Pause';timerInterval=setInterval(()=>{timerSeconds--;paintTimer();if(timerSeconds<=0){clearInterval(timerInterval);timerInterval=null;$('#timerStart').textContent='▶ Start focus';showToast('Focus session complete!','Take a breath. You earned a little break.')}} ,1000)});
+$('#timerReset').addEventListener('click',()=>{clearInterval(timerInterval);timerInterval=null;timerSeconds=Number($('#timerMode').value)*60;$('#timerStart').textContent='▶ Start focus';paintTimer()});
+renderTasks();paintTimer();

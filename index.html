@@ -18,6 +18,7 @@
       <nav>
         <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
         <button class="nav-item" data-view="habits"><span>◷</span> My habits</button>
+        <button class="nav-item" data-view="planner"><span>▤</span> Day planner</button>
         <button class="nav-item" data-view="insights"><span>⌁</span> Insights</button>
         <button class="nav-item" data-view="rewards"><span>✧</span> Rewards</button>
         <button class="nav-item" data-view="profile"><span>◉</span> My profile</button>
@@ -66,6 +67,20 @@
         </div>
       </section>
 
+      <section class="view" id="plannerView">
+        <div class="page-heading"><div><span class="eyebrow">PLAN WITH INTENTION</span><h1>Your day, <em>designed.</em></h1><p class="subtitle">A clear plan creates room for meaningful progress.</p></div><span class="date-pill" id="plannerDate"></span></div>
+        <div class="planner-layout">
+          <div class="planner-main">
+            <div class="planner-panel"><div class="section-heading"><div><span class="eyebrow">TODAY'S PRIORITIES</span><h2>Task list</h2></div><span class="muted-label" id="taskProgress">0 completed</span></div>
+              <form class="task-add" id="taskForm"><input id="taskInput" placeholder="Add a task to your day..." maxlength="90" required><select id="taskPriority" aria-label="Task priority"><option value="high">High</option><option value="normal" selected>Normal</option><option value="low">Low</option></select><button class="primary-btn" type="submit">＋ Add</button></form><div class="task-list" id="taskList"></div>
+            </div>
+            <div class="planner-panel"><div class="section-heading"><div><span class="eyebrow">YOUR DAY AT A GLANCE</span><h2>Time blocks</h2></div></div><div class="timeline"><div><time>08:00</time><span class="time-dot"></span><p><b>Morning reset</b><small>Water, stretch, and set an intention</small></p></div><div><time>10:00</time><span class="time-dot"></span><p><b>Deep work</b><small>Focus on your most important task</small></p></div><div><time>13:00</time><span class="time-dot"></span><p><b>Recharge</b><small>Lunch and a little fresh air</small></p></div><div><time>16:00</time><span class="time-dot"></span><p><b>Learning hour</b><small>Invest in a skill that matters</small></p></div><div><time>20:00</time><span class="time-dot"></span><p><b>Wind down</b><small>Reflect, read, and prepare for tomorrow</small></p></div></div></div>
+          </div>
+          <aside class="planner-side"><div class="focus-panel"><span class="eyebrow">FOCUS ROOM</span><div class="timer-ring"><div><strong id="timerDisplay">25:00</strong><small>MINUTES</small></div></div><label class="timer-label">Focus session<select id="timerMode"><option value="25">Deep work · 25 min</option><option value="15">Quick focus · 15 min</option><option value="5">Short break · 5 min</option></select></label><div class="timer-actions"><button class="primary-btn" id="timerStart" type="button">▶ Start focus</button><button class="timer-reset" id="timerReset" type="button">↺</button></div></div>
+            <div class="notes-panel"><span class="eyebrow">QUICK NOTES</span><h3>Keep it in mind.</h3><textarea id="dailyNotes" placeholder="Capture a thought, reminder, or idea..."></textarea><small>Saved automatically on this device.</small></div>
+          </aside>
+        </div>
+      </section>
       <section class="view" id="habitsView">
         <div class="page-heading"><div><span class="eyebrow">YOUR ROUTINES, YOUR RULES</span><h1>My <em>habits.</em></h1><p class="subtitle">Design a routine that supports the life you want.</p></div><button class="primary-btn" id="addHabitBtn">＋ Add new habit</button></div>
         <div class="filter-row"><div class="filter-tabs"><button class="filter active" data-filter="all">All habits</button><button class="filter" data-filter="active">In progress</button><button class="filter" data-filter="done">Completed today</button></div><span class="muted-label" id="habitSummary"></span></div>
